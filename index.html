@@ -68,14 +68,28 @@
             height: 100vh;
             pointer-events: none;
             z-index: 9999;
-            /* Тонкие полосы сниженной яркости (как на ЭЛТ мониторе) */
-            background: linear-gradient(
-                to bottom,
-                rgba(0, 0, 0, 0) 0%,
-                rgba(0, 0, 0, 0.03) 50%,
-                rgba(0, 0, 0, 0) 100%
+        }
+
+        /* Тонкие полосы сниженной яркости (как на ЭЛТ мониторе) — на дочернем слое, чтобы их можно было двигать */
+        .crt-overlay > .crt-scroll {
+            position: absolute;
+            /* Шире и выше на амплитуду, чтобы сдвиг не открывал край */
+            inset: -8px 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 2px,
+                var(--scanline) 2px,
+                var(--scanline) 4px
             );
-            background-size: 100% 4px;
+            animation: scanscroll 20s ease-in-out infinite;
+        }
+
+        /* CSS не умеет синус одной функцией — симметричные половины на ease-in-out дают его по форме.
+           Кадры кратны шагу 4px, иначе браузер интерполирует в промежуточное положение и полосы «мажут». */
+        @keyframes scanscroll {
+            0%, 100% { background-position: 0 16px; }
+            50%      { background-position: 0 0; }
         }
 
         /* CRT Flicker */
@@ -86,8 +100,13 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: transparent;
-            animation: flicker 0.15s infinite;
+            background: #000;
+            opacity: 0;
+            animation: flicker 0.15s steps(2) infinite;
+        }
+
+        @keyframes flicker {
+            50% { opacity: 0.06; }
         }
 
         /* CRT Vignette */
@@ -480,7 +499,7 @@
     </style>
 </head>
 <body>
-    <div class="crt-overlay"></div>
+    <div class="crt-overlay"><div class="crt-scroll"></div></div>
     <header>
         <div class="container">
             <div class="logo"><span>~/</span>dev</div>
